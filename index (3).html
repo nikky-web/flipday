@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FlipDay — Every checkout, covered</title>
+<meta name="description" content="FlipDay turns your Airbnb and Booking.com calendars into a cleaner schedule, and catches same-day flips and double bookings before they cost you.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%236a2ee8'/><path d='M18 40l14-20 14 20' stroke='%23ffb347' stroke-width='7' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<style>
+:root{
+  --bg:#fff7f2; --panel:#ffffff; --ink:#1e1442; --ink2:#5b5478; --line:#f0e4ec;
+  --teal:#3b1fd1; --teal2:#6a2ee8; --coral:#ff5e62; --coral-d:#e63e6d;
+  --grad:linear-gradient(135deg,#ff8a3d 0%,#ff4f7b 100%);
+  --side:linear-gradient(170deg,#2a14b8 0%,#6a2ee8 55%,#c43fd4 100%);
+  --red:#d6383a; --red-bg:#fdeaea; --amber:#c77d0a; --amber-bg:#fdf3df; --green:#2f8a57; --green-bg:#e5f4ea;
+  --airbnb:#ff4f6e; --booking:#2a6df4; --direct:#9b51e0; --vrbo:#00a8c6;
+  --r:18px; --shadow:0 1px 2px rgba(60,20,120,.06),0 10px 30px rgba(106,46,232,.10);
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:"Plus Jakarta Sans",system-ui,sans-serif;background:radial-gradient(1200px 600px at 100% -10%,#ffe3ef 0%,transparent 60%),radial-gradient(900px 500px at 20% -20%,#fff0d9 0%,transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font-size:15px;line-height:1.45}
+h1,h2,h3,.brand{font-family:Outfit,"Plus Jakarta Sans",sans-serif;letter-spacing:-.01em;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--teal2)}
+.app{display:grid;grid-template-columns:232px 1fr;min-height:100vh}
+aside{background:var(--side);color:#efeaff;padding:22px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:10px;font-size:24px;font-weight:800;color:#fff;margin:0 6px 18px}
+.brand svg{flex:none}
+.nav button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;color:#e2dbff;padding:10px 12px;border-radius:10px;font-weight:500}
+.nav button:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav button.on{background:rgba(255,255,255,.2);color:#fff;box-shadow:inset 3px 0 0 #ffb347}
+.nav .badge{margin-left:auto;background:#ffb347;color:#3a1500;font-size:12px;font-weight:700;border-radius:99px;padding:1px 8px}
+.side-foot{margin-top:auto;font-size:12.5px;color:#d9d0ff;padding:0 6px}
+.side-foot button{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;padding:6px 10px;font-size:12.5px;margin-top:8px}
+main{padding:28px 34px 60px;max-width:1180px;width:100%}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.top h1{font-size:30px;font-weight:800}
+.top p{margin:4px 0 0;color:var(--ink2)}
+.btn{border:0;border-radius:12px;padding:9px 15px;font-weight:600;background:var(--teal2);color:#fff;display:inline-flex;align-items:center;gap:7px;transition:transform .12s,box-shadow .12s}
+.btn:hover{background:#5a22d6;transform:translateY(-1px)}
+.btn.coral{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(255,79,123,.35)}.btn.coral:hover{box-shadow:0 8px 24px rgba(255,79,123,.5);transform:translateY(-1px)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}.btn.ghost:hover{background:#f6f0ff;border-color:#d9c9ff}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+.btn.danger{background:var(--red)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.kpi{padding:18px 20px;position:relative;overflow:hidden;border:0}
+.kpi::before{content:'';position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,#6a2ee8,#c43fd4)}
+.kpi.amber{background:linear-gradient(160deg,#fff6e6,#fff)}.kpi.amber::before{background:linear-gradient(90deg,#ffb020,#ff8a3d)}
+.kpi.red{background:linear-gradient(160deg,#ffe9ee,#fff)}.kpi.red::before{background:linear-gradient(90deg,#ff4f7b,#ff5e62)}
+.kpi.green{background:linear-gradient(160deg,#e3fbf4,#fff)}.kpi.green::before{background:linear-gradient(90deg,#00c2a8,#2fd47a)}
+.kpi:not(.amber):not(.red):not(.green){background:linear-gradient(160deg,#f1ebff,#fff)}
+.kpi .n{font-family:Outfit;font-size:40px;font-weight:800;line-height:1}
+.kpi .l{color:var(--ink2);font-size:13px;margin-top:6px}
+.kpi .n{color:#4b22d6} .kpi.red .n{color:#e8335e} .kpi.amber .n{color:#e07b00} .kpi.green .n{color:#00a88f}
+.section{margin-top:26px}
+.section h2{font-size:19px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+.section h2 .muted{font-family:"Plus Jakarta Sans";font-weight:500;font-size:13px;color:var(--ink2)}
+.alert{display:flex;gap:14px;padding:14px 16px;border-radius:12px;border:1px solid;align-items:flex-start;margin-bottom:10px}
+.alert.red{background:var(--red-bg);border-color:#f3c3c3}
+.alert.amber{background:var(--amber-bg);border-color:#f0d9a8}
+.alert .ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;font-weight:800;color:#fff}
+.alert.red .ic{background:linear-gradient(135deg,#ff5e62,#e8335e)} .alert.amber .ic{background:linear-gradient(135deg,#ffb020,#ff8a3d)}
+.alert .t{font-weight:700}
+.alert .d{color:var(--ink2);font-size:13.5px;margin-top:2px}
+.alert .act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.allclear{padding:18px;border-radius:12px;background:var(--green-bg);color:var(--green);font-weight:600;border:1px solid #c6e6d2}
+.day{margin-bottom:18px}
+.day h3{font-size:15px;font-weight:700;color:var(--ink2);margin:0 0 8px;font-family:"Plus Jakarta Sans";text-transform:uppercase;letter-spacing:.04em}
+.day h3 b{color:var(--ink)}
+.job{display:grid;grid-template-columns:8px 1.4fr 1.2fr 1.3fr auto;gap:14px;align-items:center;padding:12px 14px 12px 0;margin-bottom:8px;overflow:hidden}
+.job .bar{align-self:stretch;border-radius:0 6px 6px 0}
+.job .p{font-weight:700}
+.job .s{font-size:13px;color:var(--ink2)}
+.pill{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;white-space:nowrap}
+.pill.red{background:var(--red-bg);color:var(--red)}
+.pill.amber{background:var(--amber-bg);color:var(--amber)}
+.pill.green{background:var(--green-bg);color:var(--green)}
+.pill.gray{background:#eee8de;color:var(--ink2)}
+.pill.blue{background:#e4ecf8;color:#2c55a0}
+.ch{font-size:11.5px;font-weight:700;border-radius:6px;padding:1px 7px;color:#fff;display:inline-block}
+.ch.Airbnb{background:var(--airbnb)} .ch.Booking{background:var(--booking)} .ch.Direct{background:var(--direct)} .ch.Vrbo{background:var(--vrbo)}
+select.mini{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 8px;font-size:13.5px;max-width:100%}
+.status{border:0;border-radius:99px;padding:5px 11px;font-size:12.5px;font-weight:700}
+.status.Scheduled{background:#eee8de;color:var(--ink2)}
+.status.Notified{background:#ece4ff;color:#5a22d6}
+.status.Cleaning{background:var(--amber-bg);color:var(--amber)}
+.status.Done{background:var(--green-bg);color:var(--green)}
+/* timeline */
+.tl{overflow-x:auto}
+.tl-inner{min-width:860px}
+.tl-head,.tl-row{display:grid;grid-template-columns:150px 1fr}
+.tl-days{display:grid;grid-template-columns:repeat(14,1fr)}
+.tl-days div{font-size:11.5px;text-align:center;color:var(--ink2);padding:8px 0;border-left:1px solid var(--line)}
+.tl-days div.today{color:var(--coral-d);font-weight:800;background:#fff0f5}
+.tl-days div b{display:block;font-size:14px;color:var(--ink)}
+.tl-days div.today b{color:var(--coral-d)}
+.tl-row{border-top:1px solid var(--line);min-height:62px}
+.tl-name{padding:10px 12px;font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none}
+.tl-track{position:relative;background:repeating-linear-gradient(90deg,transparent 0,transparent calc(100%/14 - 1px),var(--line) calc(100%/14 - 1px),var(--line) calc(100%/14))}
+.bk{position:absolute;height:24px;border-radius:7px;color:#fff;font-size:12px;font-weight:600;padding:3px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.15)}
+.bk.lane0{top:8px}.bk.lane1{top:34px}
+.bk.Airbnb{background:var(--airbnb)}.bk.Booking{background:var(--booking)}.bk.Direct{background:var(--direct)}.bk.Vrbo{background:var(--vrbo)}
+.bk.clash{outline:3px solid var(--red);outline-offset:1px;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.18) 0 6px,transparent 6px 12px)}
+.flipmark{position:absolute;top:2px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--grad);color:#fff;font-size:11px;font-weight:800;display:grid;place-items:center;z-index:2;border:2px solid #fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;color:var(--ink2);margin-top:12px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+/* tables */
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--ink2);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
+td{padding:11px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:middle}
+tr.clash td{background:var(--red-bg)}
+.iconbtn{background:none;border:0;color:var(--ink2);padding:4px 6px;border-radius:6px}
+.iconbtn:hover{background:#efe8dc;color:var(--red)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.pad{padding:18px}
+label.f{display:block;font-size:12.5px;font-weight:600;color:var(--ink2);margin:10px 0 4px}
+input.i,select.i,textarea.i{width:100%;border:1px solid var(--line);background:#fff;border-radius:9px;padding:9px 10px}
+textarea.i{min-height:120px;font-family:ui-monospace,Menlo,monospace;font-size:12.5px}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+.hint{font-size:12.5px;color:var(--ink2);margin-top:6px}
+.warn{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--red-bg);color:var(--red);font-weight:600;font-size:13.5px;display:none}
+/* modal */
+.scrim{position:fixed;inset:0;background:rgba(14,28,31,.45);display:none;align-items:center;justify-content:center;padding:20px;z-index:50}
+.scrim.on{display:flex}
+.modal{background:var(--panel);border-radius:18px;max-width:560px;width:100%;max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h2{font-size:21px;margin-bottom:4px}
+.msg{white-space:pre-wrap;background:#faf6ff;border:1px solid var(--line);border-radius:12px;padding:14px;font-size:13.5px;margin:12px 0;max-height:300px;overflow:auto}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(30px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:.25s;z-index:60;pointer-events:none}
+.toast.on{opacity:1;transform:translateX(-50%)}
+/* cleaner mode */
+.cm{max-width:520px;margin:0 auto;padding:22px 16px 60px}
+.cm .hdr{background:var(--side);color:#fff;border-radius:18px;padding:20px;margin-bottom:16px}
+.cm .hdr h1{font-size:26px}
+.cm .job2{padding:16px;margin-bottom:12px}
+.cm .chk{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px;cursor:pointer}
+.cm .chk input{width:20px;height:20px;accent-color:var(--teal2)}
+.cm .chk.done span{text-decoration:line-through;color:var(--ink2)}
+.mobile-nav{display:none}
+@media (max-width:860px){
+  .app{grid-template-columns:1fr}
+  aside{display:none}
+  main{padding:18px 14px 90px}
+  .grid4{grid-template-columns:1fr 1fr}
+  .two,.fgrid{grid-template-columns:1fr}
+  .job{grid-template-columns:8px 1fr;row-gap:8px}
+  .job>*:nth-child(n+3){grid-column:2}
+  .mobile-nav{display:flex;position:fixed;bottom:0;left:0;right:0;background:var(--side);z-index:40;padding:6px}
+  .mobile-nav button{flex:1;background:none;border:0;color:#e2dbff;font-size:11.5px;padding:8px 2px;border-radius:8px}
+  .mobile-nav button.on{background:rgba(255,255,255,.12);color:#fff}
+  .top h1{font-size:25px}
+}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div class="scrim" id="scrim"><div class="modal" id="modal"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== FlipDay ===================== */
+const KEY = 'flipday-v1';
+const CH = ['Airbnb','Booking.com','Vrbo','Direct'];
+const chCls = c => c === 'Booking.com' ? 'Booking' : c;
+const STATUSES = ['Scheduled','Notified','Cleaning','Done'];
+const FEE_LOW = 50, FEE_HIGH = 1000;
+
+/* ---------- dates (all YYYY-MM-DD, UTC math to dodge DST) ---------- */
+const pad = n => String(n).padStart(2,'0');
+function todayStr(){ const d=new Date(); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`; }
+function toUTC(s){ const [y,m,d]=s.split('-').map(Number); return Date.UTC(y,m-1,d); }
+function fromUTC(t){ const d=new Date(t); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth()+1)}-${pad(d.getUTCDate())}`; }
+const addDays = (s,n) => fromUTC(toUTC(s)+n*864e5);
+const diffDays = (a,b) => Math.round((toUTC(b)-toUTC(a))/864e5);
+const DOW = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+function nice(s){ const d=new Date(toUTC(s)); return `${DOW[d.getUTCDay()]}, ${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; }
+function short(s){ const d=new Date(toUTC(s)); return `${MON[d.getUTCMonth()]} ${d.getUTCDate()}`; }
+function relDay(s){ const n=diffDays(todayStr(),s); return n===0?'Today':n===1?'Tomorrow':n===-1?'Yesterday':nice(s); }
+function hm(t){ let [h,m]=t.split(':').map(Number); const ap=h>=12?'pm':'am'; h=h%12||12; return m?`${h}:${pad(m)}${ap}`:`${h}${ap}`; }
+const mins = t => { const [h,m]=t.split(':').map(Number); return h*60+m; };
+const uid = () => Math.random().toString(36).slice(2,9);
+const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- demo data, built around today so it always looks live ---------- */
+function seed(){
+  const t = todayStr(), D = n => addDays(t,n);
+  const cleaners = [
+    {id:'c1',name:'Maria L.',phone:'4075550142',rate:95},
+    {id:'c2',name:'Dani R.',phone:'4075550187',rate:110},
+  ];
+  const checklist = ['Strip & remake all beds','Fresh towels (2 per guest)','Kitchen: dishes, counters, fridge check','Bathrooms: full clean + restock TP/soap','Vacuum & mop floors','Trash out, new liners','Check for damage, photo anything off','Reset thermostat to 76°','Lockbox code reset & door locked'];
+  const properties = [
+    {id:'p1',name:'Blue Haven',color:'#2a8cf4',area:'Kissimmee, FL',checkout:'10:00',checkin:'16:00',cleanMins:150,cleanerId:'c1',checklist:[...checklist]},
+    {id:'p2',name:'The Tuxedo',color:'#2a2346',area:'Kissimmee, FL',checkout:'10:00',checkin:'16:00',cleanMins:210,cleanerId:'c1',checklist:[...checklist]},
+    {id:'p3',name:'Golden Retreat',color:'#ffb020',area:'Kissimmee, FL',checkout:'11:00',checkin:'16:00',cleanMins:210,cleanerId:'c2',checklist:[...checklist]},
+    {id:'p4',name:'Rosé Dreams',color:'#ff5fa2',area:'Kissimmee, FL',checkout:'10:00',checkin:'15:00',cleanMins:150,cleanerId:null,checklist:[...checklist]},
+  ];
+  const b = (propertyId,guest,channel,s,e,guests,price) => ({id:uid(),propertyId,guest,channel,start:D(s),end:D(e),guests,price});
+  const bookings = [
+    // Blue Haven: same-day flip tomorrow
+    b('p1','Jasmine T.','Airbnb',-3,1,4,612),
+    b('p1','The Okafor family','Booking.com',1,5,6,980),
+    b('p1','Chris M.','Airbnb',6,9,3,540),
+    // The Tuxedo: same-day flip tomorrow too (Maria now has two same-day flips)
+    b('p2','Leah & Sam','Airbnb',-2,1,2,455),
+    b('p2','Ramirez group','Airbnb',1,4,8,1120),
+    b('p2','Ben K.','Direct',8,12,4,760),
+    // Golden Retreat: the double booking (Booking.com overlaps Airbnb)
+    b('p3','Priya S.','Airbnb',2,6,5,890),
+    b('p3','Marco D.','Booking.com',4,7,4,720),
+    b('p3','Nguyen family','Airbnb',9,13,6,1010),
+    // Rosé Dreams: no default cleaner -> unassigned turnover
+    b('p4','Taylor W.','Airbnb',-1,2,2,390),
+    b('p4','Ashley & friends','Airbnb',3,6,6,820),
+    b('p4','Devon P.','Vrbo',7,10,3,610),
+  ];
+  return {properties,cleaners,bookings,jobs:{},view:'today',demo:true};
+}
+
+let S;
+function load(){ try{ S = JSON.parse(localStorage.getItem(KEY)); }catch(e){ S=null; } if(!S||!S.properties) { S = seed(); save(); } }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }
+const P = id => S.properties.find(p=>p.id===id);
+const C = id => S.cleaners.find(c=>c.id===id);
+
+/* ---------- the engine ---------- */
+function overlaps(a,b){ return a.propertyId===b.propertyId && a.id!==b.id && a.start < b.end && b.start < a.end; }
+function doubleBookings(){
+  const out=[], seen=new Set();
+  for(const a of S.bookings) for(const b of S.bookings){
+    if(!overlaps(a,b)) continue;
+    const k=[a.id,b.id].sort().join('|'); if(seen.has(k)) continue; seen.add(k);
+    const [x,y] = a.start<=b.start?[a,b]:[b,a];
+    out.push({a:x,b:y,property:P(a.propertyId),from:(x.start>y.start?x.start:y.start),to:(x.end<y.end?x.end:y.end)});
+  }
+  return out.sort((p,q)=>p.from<q.from?-1:1);
+}
+function clashIds(){ const s=new Set(); doubleBookings().forEach(d=>{s.add(d.a.id);s.add(d.b.id);}); return s; }
+
+function turnovers(from, to){
+  const list=[];
+  for(const bk of S.bookings){
+    if(bk.end<from || bk.end>to) continue;
+    const prop=P(bk.propertyId); if(!prop) continue;
+    const next = S.bookings.filter(x=>x.propertyId===bk.propertyId && x.id!==bk.id && x.start>=bk.end).sort((a,b)=>a.start<b.start?-1:1)[0]||null;
+    const key = bk.propertyId+'|'+bk.end;
+    if(list.some(j=>j.key===key)) continue;
+    const ov = S.jobs[key]||{};
+    const sameDay = !!(next && next.start===bk.end);
+    const windowMins = sameDay ? mins(prop.checkin)-mins(prop.checkout) : null;
+    list.push({key,date:bk.end,prop,out:bk,next,sameDay,windowMins,
+      cleanerId: ov.cleanerId!==undefined ? ov.cleanerId : prop.cleanerId,
+      status: ov.status||'Scheduled'});
+  }
+  list.sort((a,b)=> a.date===b.date ? (b.sameDay-a.sameDay) : (a.date<b.date?-1:1));
+  // cleaner overload: same cleaner, same day, total work + 30 min drive between > available window
+  const byCD={};
+  list.forEach(j=>{ if(!j.cleanerId) return; (byCD[j.cleanerId+'|'+j.date] ||= []).push(j); });
+  Object.values(byCD).forEach(js=>{
+    const flips=js.filter(j=>j.sameDay); if(flips.length<2) return;
+    const work=flips.reduce((s,j)=>s+j.prop.cleanMins,0)+30*(flips.length-1);
+    const win=Math.min(...flips.map(j=>mins(j.prop.checkin)))-Math.max(...flips.map(j=>mins(j.prop.checkout)));
+    if(work>win) flips.forEach(j=>j.overload={work,win,count:flips.length});
+  });
+  return list;
+}
+function setJob(key, patch){ S.jobs[key] = Object.assign({}, S.jobs[key], patch); save(); }
+
+function alerts(){
+  const t=todayStr(), a=[];
+  doubleBookings().filter(d=>d.to>=t).forEach(d=>a.push({level:'red',type:'double',d,
+    title:`Double booking at ${d.property.name}`,
+    detail:`${d.a.guest} (${d.a.channel}, ${short(d.a.start)}–${short(d.a.end)}) overlaps ${d.b.guest} (${d.b.channel}, ${short(d.b.start)}–${short(d.b.end)}). Cancelling one costs $${FEE_LOW}–$${FEE_HIGH.toLocaleString()} on Airbnb and can cost you Superhost.`}));
+  const tv=turnovers(t,addDays(t,13));
+  const seenOver=new Set();
+  tv.forEach(j=>{
+    if(j.overload && !seenOver.has(j.cleanerId+j.date)){ seenOver.add(j.cleanerId+j.date);
+      a.push({level:'red',type:'overload',j,title:`${C(j.cleanerId).name} can't make ${j.overload.count} same-day flips ${relDay(j.date).toLowerCase()}`,
+        detail:`That's ~${(j.overload.work/60).toFixed(1)} hrs of cleaning + driving in a ${(j.overload.win/60).toFixed(0)}-hr window. Move one to another cleaner.`}); }
+  });
+  tv.filter(j=>!j.cleanerId).forEach(j=>a.push({level:'amber',type:'unassigned',j,title:`No cleaner for ${j.prop.name} — ${relDay(j.date)}`,detail:`${j.out.guest} checks out at ${hm(j.prop.checkout)}.${j.next?` Next guest (${j.next.guest}) ${j.sameDay?'arrives the same day at '+hm(j.prop.checkin):'arrives '+relDay(j.next.start)}.`:''}`}));
+  tv.filter(j=>j.sameDay && j.cleanerId && j.status==='Scheduled' && diffDays(t,j.date)<=2 && !j.overload).forEach(j=>a.push({level:'amber',type:'notify',j,title:`Same-day flip at ${j.prop.name} ${relDay(j.date).toLowerCase()} — cleaner not notified`,detail:`${hm(j.prop.checkout)} checkout → ${hm(j.prop.checkin)} check-in. ${C(j.cleanerId).name} has a ${(j.windowMins/60).toFixed(0)}-hr window.`}));
+  return a;
+}
+
+/* ---------- UI shell ---------- */
+const NAV = [
+  ['today','Today','<path d="M4 12l8-8 8 8M6 10v10h12V10"/>'],
+  ['schedule','Turnovers','<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'],
+  ['calendar','Calendar','<path d="M4 6h16M4 12h10M4 18h13"/>'],
+  ['bookings','Bookings','<path d="M5 4h14v16l-7-4-7 4z"/>'],
+  ['setup','Properties & team','<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 11a3 3 0 100-6M21 20c0-2-1.5-4-4-4.6"/>'],
+];
+const icon = p => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+
+function go(v){ S.view=v; save(); render(); window.scrollTo(0,0); }
+function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove('on'),2200); }
+
+function render(){
+  if(location.hash.startsWith('#c=')) return renderCleanerMode();
+  const red = alerts().filter(a=>a.level==='red').length + alerts().filter(a=>a.level==='amber').length;
+  const navHtml = NAV.map(([k,l,p])=>`<button class="${S.view===k?'on':''}" onclick="go('${k}')">${icon(p)}<span>${l}</span>${k==='today'&&red?`<span class="badge">${red}</span>`:''}</button>`).join('');
+  const views={today:vToday,schedule:vSchedule,calendar:vCalendar,bookings:vBookings,setup:vSetup};
+  document.getElementById('root').innerHTML = `
+  <div class="app">
+    <aside>
+      <div class="brand">${logo(30)} FlipDay</div>
+      <nav class="nav">${navHtml}</nav>
+      <div class="side-foot">${S.demo?'Demo portfolio loaded. Your edits save in this browser.':'Saved in this browser.'}<br><button onclick="resetDemo()">Reset demo data</button></div>
+    </aside>
+    <main>${(views[S.view]||vToday)()}</main>
+    <div class="mobile-nav">${NAV.map(([k,l])=>`<button class="${S.view===k?'on':''}" onclick="go('${k}')">${l.split(' ')[0]}</button>`).join('')}</div>
+  </div>`;
+}
+function logo(s){ return `<svg width="${s}" height="${s}" viewBox="0 0 64 64"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#ff4f7b"/></linearGradient></defs><rect width="64" height="64" rx="16" fill="url(#lg)"/><path d="M18 40l14-20 14 20" stroke="#fff" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+
+/* ---------- views ---------- */
+function vToday(){
+  const t=todayStr(), wk=turnovers(t,addDays(t,6)), al=alerts();
+  const flips=wk.filter(j=>j.sameDay).length, unassigned=wk.filter(j=>!j.cleanerId).length, dbl=doubleBookings().filter(d=>d.to>=t).length;
+  const todayJobs=turnovers(t,addDays(t,1));
+  return `
+  <div class="top"><div><h1>Good ${new Date().getHours()<12?'morning':new Date().getHours()<18?'afternoon':'evening'} 👋</h1><p>${nice(t)} · ${S.properties.length} properties · ${S.bookings.length} bookings synced</p></div>
+    <div class="row"><button class="btn ghost" onclick="go('bookings');setTimeout(openImport,30)">Import calendar</button><button class="btn coral" onclick="openSend()">Send this week to cleaners</button></div></div>
+  ${S.demo && !S.hideTour ? `<div class="card pad" style="margin-bottom:16px;border:0;background:linear-gradient(120deg,#fff1e6 0%,#ffe6f0 55%,#efe6ff 100%);display:flex;gap:14px;align-items:flex-start"><div style="font-size:22px">👋</div><div style="flex:1"><b>You're in a demo host account</b> — 4 Kissimmee rentals listed on Airbnb, Booking.com and Vrbo, with 2 cleaners. Try it: cancel the double booking, give Rosé Dreams a cleaner, then hit <b>Send this week to cleaners</b> and preview what the cleaner sees. Everything saves in your browser; <b>Reset demo data</b> starts over.</div><button class="iconbtn" onclick="S.hideTour=true;save();render()" title="Dismiss">✕</button></div>` : ''}
+  <div class="grid4">
+    <div class="card kpi"><div class="n">${wk.length}</div><div class="l">Turnovers next 7 days</div></div>
+    <div class="card kpi amber"><div class="n">${flips}</div><div class="l">Same-day flips</div></div>
+    <div class="card kpi ${unassigned?'amber':'green'}"><div class="n">${unassigned}</div><div class="l">Without a cleaner</div></div>
+    <div class="card kpi ${dbl?'red':'green'}"><div class="n">${dbl}</div><div class="l">Double bookings</div></div>
+  </div>
+  <div class="section"><h2>Needs you <span class="muted">${al.length?al.length+' item'+(al.length>1?'s':''):''}</span></h2>
+    ${al.length? al.map(alertHtml).join('') : `<div class="allclear">✓ All clear. Every checkout in the next two weeks has a cleaner and no calendars overlap.</div>`}
+  </div>
+  <div class="section"><h2>Today & tomorrow</h2>${todayJobs.length? todayJobs.map(jobHtml).join('') : `<div class="card pad" style="color:var(--ink2)">No checkouts today or tomorrow.</div>`}</div>`;
+}
+function alertHtml(a){
+  let act='';
+  if(a.type==='double') act=`<button class="btn sm ghost" onclick="go('calendar')">See calendar</button><button class="btn sm danger" onclick="resolveDouble('${a.d.b.id}')">Cancel ${esc(a.d.b.channel)} stay</button>`;
+  if(a.type==='overload'||a.type==='unassigned') act=`<select class="mini" onchange="assign('${a.j.key}',this.value)"><option value="">Assign cleaner…</option>${S.cleaners.map(c=>`<option value="${c.id}">${esc(c.name)}</option>`).join('')}</select>`;
+  if(a.type==='notify') act=`<button class="btn sm coral" onclick="openSend('${a.j.cleanerId}')">Text ${esc(C(a.j.cleanerId).name.split(' ')[0])}</button>`;
+  return `<div class="alert ${a.level}"><div class="ic">${a.level==='red'?'!':'•'}</div><div><div class="t">${esc(a.title)}</div><div class="d">${esc(a.detail)}</div></div><div class="act">${act}</div></div>`;
+}
+function jobHtml(j){
+  const nextTxt = j.next ? (j.sameDay?`<span class="pill red">Same-day flip · ${(j.windowMins/60).toFixed(0)} hr window</span>`:`<span class="pill gray">Next in: ${relDay(j.next.start)}</span>`) : `<span class="pill gray">No next guest yet</span>`;
+  return `<div class="card job">
+    <div class="bar" style="background:${j.prop.color}"></div>
+    <div><div class="p">${esc(j.prop.name)}</div><div class="s">Out: ${esc(j.out.guest)} <span class="ch ${chCls(j.out.channel)}">${esc(j.out.channel)}</span> · ${hm(j.prop.checkout)}</div></div>
+    <div>${nextTxt}${j.next?`<div class="s" style="margin-top:4px">In: ${esc(j.next.guest)} · ${j.next.guests} guests${j.sameDay?' · '+hm(j.prop.checkin):''}</div>`:''}${j.overload?`<div class="s" style="color:var(--red);font-weight:600;margin-top:4px">Cleaner overbooked this day</div>`:''}</div>
+    <div><select class="mini" onchange="assign('${j.key}',this.value)" style="${!j.cleanerId?'border-color:var(--amber);background:var(--amber-bg)':''}"><option value="">— No cleaner —</option>${S.cleaners.map(c=>`<option value="${c.id}" ${c.id===j.cleanerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+    <div><button class="status ${j.status}" onclick="cycle('${j.key}')" title="Tap to update status">${j.status}</button></div>
+  </div>`;
+}
+function vSchedule(){
+  const t=todayStr(), list=turnovers(t,addDays(t,13));
+  const byDay={}; list.forEach(j=>(byDay[j.date] ||= []).push(j));
+  return `<div class="top"><div><h1>Turnovers</h1><p>Built automatically from every checkout in the next 14 days.</p></div><button class="btn coral" onclick="openSend()">Send schedule to cleaners</button></div>
+  ${Object.keys(byDay).length? Object.entries(byDay).map(([d,js])=>`<div class="day"><h3><b>${relDay(d)}</b>${relDay(d)!==nice(d)?' · '+nice(d):''} · ${js.length} clean${js.length>1?'s':''}</h3>${js.map(jobHtml).join('')}</div>`).join('') : `<div class="card pad">No checkouts in the next 14 days. Add a booking or import a calendar.</div>`}`;
+}
+function vCalendar(){
+  const t=addDays(todayStr(),-1), days=[...Array(14)].map((_,i)=>addDays(t,i)), end=addDays(t,14), clash=clashIds(), td=todayStr();
+  const rows = S.properties.map(p=>{
+    const bks=S.bookings.filter(b=>b.propertyId===p.id && b.end>t && b.start<end).sort((a,b)=>a.start<b.start?-1:1);
+    const lanes=[]; // simple lane packing so overlaps stack visibly
+    const bars=bks.map(b=>{
+      let lane=0; while(lanes[lane] && lanes[lane]>b.start) lane++; lanes[lane]=b.end;
+      const s=Math.max(diffDays(t,b.start)+0.5,0), e=Math.min(diffDays(t,b.end)+0.5,14);
+      return `<div class="bk ${chCls(b.channel)} lane${Math.min(lane,1)} ${clash.has(b.id)?'clash':''}" style="left:calc(${s/14*100}% + 2px);width:calc(${(e-s)/14*100}% - 4px)" title="${esc(b.guest)} · ${esc(b.channel)} · ${short(b.start)}–${short(b.end)}" onclick="go('bookings')">${esc(b.guest)}</div>`;
+    }).join('');
+    const flips=turnovers(t,addDays(t,13)).filter(j=>j.prop.id===p.id && j.sameDay).map(j=>`<div class="flipmark" style="left:${(diffDays(t,j.date)+0.5)/14*100}%" title="Same-day flip">⟳</div>`).join('');
+    const tall = lanes.length>1 ? 'style="min-height:66px"' : '';
+    return `<div class="tl-row"><div class="tl-name"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</div><div class="tl-track" ${tall}>${bars}${flips}</div></div>`;
+  }).join('');
+  return `<div class="top"><div><h1>Calendar</h1><p>Airbnb, Booking.com, Vrbo and direct stays on one timeline.</p></div><button class="btn ghost" onclick="go('bookings');setTimeout(openImport,30)">Import calendar</button></div>
+  <div class="card tl"><div class="tl-inner">
+    <div class="tl-head"><div></div><div class="tl-days">${days.map(d=>{const x=new Date(toUTC(d));return `<div class="${d===td?'today':''}">${DOW[x.getUTCDay()]}<b>${x.getUTCDate()}</b></div>`}).join('')}</div></div>
+    ${rows}
+  </div></div>
+  <div class="legend"><span><i class="ch Airbnb">Airbnb</i></span><span><i class="ch Booking">Booking.com</i></span><span><i class="ch Vrbo">Vrbo</i></span><span><i class="ch Direct">Direct</i></span><span><span class="flipmark" style="position:static;margin:0">⟳</span> Same-day flip</span><span><span style="display:inline-block;width:22px;height:12px;border-radius:4px;outline:3px solid var(--red);background:#999"></span> Double booking</span></div>`;
+}
+function vBookings(){
+  const clash=clashIds(), t=todayStr();
+  const list=[...S.bookings].sort((a,b)=>a.start<b.start?-1:1).filter(b=>b.end>=addDays(t,-7));
+  return `<div class="top"><div><h1>Bookings</h1><p>Add stays by hand or import the iCal export from Airbnb, Booking.com or Vrbo.</p></div>
+    <div class="row"><button class="btn ghost" onclick="openImport()">Import .ics calendar</button><button class="btn coral" onclick="openAdd()">+ Add booking</button></div></div>
+  <div class="card" style="overflow-x:auto"><table>
+    <tr><th>Property</th><th>Guest</th><th>Channel</th><th>Check-in</th><th>Check-out</th><th>Nights</th><th></th></tr>
+    ${list.map(b=>`<tr class="${clash.has(b.id)?'clash':''}"><td><span class="dot" style="background:${P(b.propertyId)?.color};display:inline-block;margin-right:7px"></span><b>${esc(P(b.propertyId)?.name)}</b></td><td>${esc(b.guest)}${clash.has(b.id)?' <span class="pill red">Overlap</span>':''}</td><td><span class="ch ${chCls(b.channel)}">${esc(b.channel)}</span></td><td>${nice(b.start)}</td><td>${nice(b.end)}</td><td>${diffDays(b.start,b.end)}</td><td><button class="iconbtn" title="Delete" onclick="delBooking('${b.id}')">✕</button></td></tr>`).join('')}
+  </table></div>`;
+}
+function vSetup(){
+  return `<div class="top"><div><h1>Properties & team</h1><p>Default cleaner, check-in/out times and the checklist your cleaner sees.</p></div></div>
+  <div class="two">
+    <div><h2 style="font-size:18px;margin-bottom:10px">Properties</h2>
+      ${S.properties.map(p=>`<div class="card pad" style="margin-bottom:12px">
+        <div class="row" style="justify-content:space-between"><div class="row"><span class="dot" style="background:${p.color}"></span><b style="font-size:16px">${esc(p.name)}</b></div><button class="iconbtn" onclick="delProperty('${p.id}')" title="Remove">✕</button></div>
+        <div class="fgrid">
+          <div><label class="f">Checkout</label><input class="i" type="time" value="${p.checkout}" onchange="setProp('${p.id}','checkout',this.value)"></div>
+          <div><label class="f">Check-in</label><input class="i" type="time" value="${p.checkin}" onchange="setProp('${p.id}','checkin',this.value)"></div>
+          <div><label class="f">Clean time (min)</label><input class="i" type="number" min="30" step="15" value="${p.cleanMins}" onchange="setProp('${p.id}','cleanMins',+this.value)"></div>
+          <div><label class="f">Default cleaner</label><select class="i" onchange="setProp('${p.id}','cleanerId',this.value||null)"><option value="">None</option>${S.cleaners.map(c=>`<option value="${c.id}" ${c.id===p.cleanerId?'selected':''}>${esc(c.name)}</option>`).join('')}</select></div>
+        </div>
+        <label class="f">Cleaner checklist (one per line)</label><textarea class="i" style="font-family:"Plus Jakarta Sans";font-size:13px;min-height:90px" onchange="setProp('${p.id}','checklist',this.value.split('\\n').map(s=>s.trim()).filter(Boolean))">${esc(p.checklist.join('\n'))}</textarea>
+      </div>`).join('')}
+      <div class="card pad"><b>Add a property</b><div class="row" style="margin-top:8px"><input class="i" id="np" placeholder="e.g. Palm Cove" style="flex:1"><button class="btn" onclick="addProperty()">Add</button></div></div>
+    </div>
+    <div><h2 style="font-size:18px;margin-bottom:10px">Cleaners</h2>
+      ${S.cleaners.map(c=>`<div class="card pad" style="margin-bottom:12px"><div class="row" style="justify-content:space-between"><b style="font-size:16px">${esc(c.name)}</b><button class="iconbtn" onclick="delCleaner('${c.id}')" title="Remove">✕</button></div>
+        <div class="fgrid"><div><label class="f">Mobile</label><input class="i" value="${esc(c.phone)}" onchange="setCleaner('${c.id}','phone',this.value)"></div><div><label class="f">Rate per clean ($)</label><input class="i" type="number" value="${c.rate}" onchange="setCleaner('${c.id}','rate',+this.value)"></div></div>
+        <div class="hint">${turnovers(todayStr(),addDays(todayStr(),6)).filter(j=>j.cleanerId===c.id).length} cleans this week</div></div>`).join('')}
+      <div class="card pad"><b>Add a cleaner</b><div class="fgrid"><div><label class="f">Name</label><input class="i" id="nc"></div><div><label class="f">Mobile</label><input class="i" id="ncp"></div></div><button class="btn" style="margin-top:10px" onclick="addCleaner()">Add cleaner</button></div>
+    </div>
+  </div>`;
+}
+
+/* ---------- actions ---------- */
+function assign(key,cid){ setJob(key,{cleanerId:cid||null,status:'Scheduled'}); toast(cid?`Assigned to ${C(cid).name}`:'Unassigned'); render(); }
+function cycle(key){ const j=S.jobs[key]||{}; const cur=j.status||'Scheduled'; const nx=STATUSES[(STATUSES.indexOf(cur)+1)%STATUSES.length]; setJob(key,{status:nx}); render(); }
+function resolveDouble(id){ const b=S.bookings.find(x=>x.id===id); if(!b) return; S.bookings=S.bookings.filter(x=>x.id!==id); save(); toast(`Cancelled ${b.guest}'s ${b.channel} stay — before the guest packed a bag`); render(); }
+function delBooking(id){ S.bookings=S.bookings.filter(x=>x.id!==id); save(); render(); }
+function setProp(id,k,v){ P(id)[k]=v; save(); toast('Saved'); }
+function setCleaner(id,k,v){ C(id)[k]=v; save(); toast('Saved'); }
+function addProperty(){ const n=document.getElementById('np').value.trim(); if(!n) return; const colors=['#2b6a6f','#7a5cc7','#c79a2b','#d06a8a','#3a7bd5','#5a8f3c']; S.properties.push({id:'p'+uid(),name:n,color:colors[S.properties.length%colors.length],area:'',checkout:'10:00',checkin:'16:00',cleanMins:150,cleanerId:S.cleaners[0]?.id||null,checklist:[...(S.properties[0]?.checklist||['Clean & reset'])]}); save(); render(); }
+function delProperty(id){ if(!confirmInline('Remove this property and its bookings?')) return; S.properties=S.properties.filter(p=>p.id!==id); S.bookings=S.bookings.filter(b=>b.propertyId!==id); save(); render(); }
+function addCleaner(){ const n=document.getElementById('nc').value.trim(); if(!n) return; S.cleaners.push({id:'c'+uid(),name:n,phone:document.getElementById('ncp').value.replace(/\D/g,''),rate:100}); save(); render(); }
+function delCleaner(id){ S.cleaners=S.cleaners.filter(c=>c.id!==id); S.properties.forEach(p=>{if(p.cleanerId===id)p.cleanerId=null}); Object.values(S.jobs).forEach(j=>{if(j.cleanerId===id)j.cleanerId=null}); save(); render(); }
+function confirmInline(){ return true; } // no blocking browser dialogs
+function resetDemo(){ S=seed(); save(); toast('Demo data reset'); render(); }
+
+/* ---------- modals ---------- */
+function modal(html){ document.getElementById('modal').innerHTML=html; document.getElementById('scrim').classList.add('on'); }
+function closeModal(){ document.getElementById('scrim').classList.remove('on'); }
+document.getElementById('scrim').addEventListener('click',e=>{ if(e.target.id==='scrim') closeModal(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+function openAdd(){
+  const t=todayStr();
+  modal(`<h2>Add a booking</h2><p style="color:var(--ink2);margin:0">FlipDay checks it against every other calendar the moment you enter it.</p>
+  <div class="fgrid">
+    <div><label class="f">Property</label><select class="i" id="ab-p" onchange="checkAdd()">${S.properties.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+    <div><label class="f">Channel</label><select class="i" id="ab-c">${CH.map(c=>`<option>${c}</option>`).join('')}</select></div>
+    <div><label class="f">Guest name</label><input class="i" id="ab-g" placeholder="Guest name"></div>
+    <div><label class="f">Guests</label><input class="i" id="ab-n" type="number" min="1" value="2"></div>
+    <div><label class="f">Check-in</label><input class="i" id="ab-s" type="date" value="${addDays(t,2)}" onchange="checkAdd()"></div>
+    <div><label class="f">Check-out</label><input class="i" id="ab-e" type="date" value="${addDays(t,5)}" onchange="checkAdd()"></div>
+  </div>
+  <div class="warn" id="ab-w"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn coral" onclick="saveAdd()">Save booking</button></div>`);
+  checkAdd();
+}
+function checkAdd(){
+  const b={id:'_new',propertyId:v('ab-p'),start:v('ab-s'),end:v('ab-e')};
+  const w=document.getElementById('ab-w');
+  if(!b.start||!b.end||b.end<=b.start){ w.style.display='block'; w.textContent='Check-out has to be after check-in.'; return false; }
+  const hit=S.bookings.find(x=>overlaps(b,x));
+  if(hit){ w.style.display='block'; w.innerHTML=`⚠ Double booking: ${esc(hit.guest)} already has ${esc(P(hit.propertyId).name)} on ${esc(hit.channel)} from ${short(hit.start)} to ${short(hit.end)}. Block these dates on your other channels before saving.`; return false; }
+  const flip=S.bookings.find(x=>x.propertyId===b.propertyId && (x.end===b.start||x.start===b.end));
+  if(flip){ w.style.display='block'; w.style.background='var(--amber-bg)'; w.style.color='var(--amber)'; w.textContent=`Heads up: this creates a same-day flip with ${flip.guest}. FlipDay will schedule it.`; return true; }
+  w.style.display='none'; w.style.background=''; w.style.color=''; return true;
+}
+function saveAdd(){
+  checkAdd();
+  const b={id:uid(),propertyId:v('ab-p'),channel:v('ab-c'),guest:v('ab-g')||'New guest',guests:+v('ab-n')||1,start:v('ab-s'),end:v('ab-e')};
+  if(!b.start||!b.end||b.end<=b.start) return;
+  S.bookings.push(b); save(); closeModal();
+  toast(S.bookings.some(x=>overlaps(b,x))?'Saved — double booking flagged on Today':'Booking saved & turnover scheduled'); render();
+}
+const v = id => document.getElementById(id).value;
+
+/* iCal import: Airbnb / Booking.com / Vrbo all export a .ics feed */
+function openImport(){
+  modal(`<h2>Import a calendar</h2><p style="color:var(--ink2);margin:0">In Airbnb: Listing → Availability → Sync calendars → Export. In Booking.com: Rates & availability → Sync calendars → Export. Download the .ics file, then drop it here.</p>
+  <div class="fgrid">
+    <div><label class="f">Property</label><select class="i" id="im-p">${S.properties.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}</select></div>
+    <div><label class="f">Channel</label><select class="i" id="im-c">${CH.map(c=>`<option>${c}</option>`).join('')}</select></div>
+  </div>
+  <label class="f">.ics file</label><input class="i" type="file" accept=".ics,text/calendar" id="im-f" onchange="readIcs(this)">
+  <label class="f">…or paste the calendar text</label><textarea class="i" id="im-t" placeholder="BEGIN:VCALENDAR…"></textarea>
+  <label class="row" style="margin-top:8px;font-size:13.5px"><input type="checkbox" id="im-skip" checked> Skip “Not available” blocks</label>
+  <div class="hint">No .ics handy? <a href="#" onclick="sampleIcs();return false">Load a sample Booking.com export</a> for Golden Retreat.</div>
+  <div class="warn" id="im-w"></div>
+  <div class="row" style="justify-content:flex-end;margin-top:16px"><button class="btn ghost" onclick="closeModal()">Cancel</button><button class="btn coral" onclick="doImport()">Import</button></div>`);
+}
+function readIcs(inp){ const f=inp.files[0]; if(!f) return; const r=new FileReader(); r.onload=()=>{document.getElementById('im-t').value=r.result}; r.readAsText(f); }
+function sampleIcs(){
+  const t=todayStr(), d=s=>s.replace(/-/g,'');
+  document.getElementById('im-p').value='p3'; document.getElementById('im-c').value='Booking.com';
+  document.getElementById('im-t').value=`BEGIN:VCALENDAR\nVERSION:2.0\nPRODID:-//Booking.com//Sample//EN\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:${d(addDays(t,13))}\nDTEND;VALUE=DATE:${d(addDays(t,16))}\nSUMMARY:CLOSED - Not available\nUID:sample-1@booking\nEND:VEVENT\nBEGIN:VEVENT\nDTSTART;VALUE=DATE:${d(addDays(t,16))}\nDTEND;VALUE=DATE:${d(addDays(t,19))}\nSUMMARY:Reserved - H. Alvarez\nUID:sample-2@booking\nEND:VEVENT\nEND:VCALENDAR`;
+}
+function parseIcs(txt){
+  const lines=txt.replace(/\r\n[ \t]/g,'').split(/\r?\n/); const ev=[]; let cur=null;
+  for(const l of lines){
+    if(l.startsWith('BEGIN:VEVENT')) cur={};
+    else if(l.startsWith('END:VEVENT')){ if(cur&&cur.start&&cur.end) ev.push(cur); cur=null; }
+    else if(cur){
+      const i=l.indexOf(':'); if(i<0) continue; const k=l.slice(0,i).split(';')[0], val=l.slice(i+1).trim();
+      const dt=val.match(/^(\d{4})(\d{2})(\d{2})/);
+      if(k==='DTSTART'&&dt) cur.start=`${dt[1]}-${dt[2]}-${dt[3]}`;
+      if(k==='DTEND'&&dt) cur.end=`${dt[1]}-${dt[2]}-${dt[3]}`;
+      if(k==='SUMMARY') cur.summary=val.replace(/\\,/g,',');
+      if(k==='UID') cur.uid=val;
+    }
+  }
+  return ev;
+}
+function doImport(){
+  const txt=v('im-t'), w=document.getElementById('im-w');
+  const ev=parseIcs(txt).filter(e=>!(document.getElementById('im-skip').checked && /not available|blocked|closed/i.test(e.summary||'')));
+  if(!ev.length){ w.style.display='block'; w.textContent='No reservations found in that calendar.'; return; }
+  const pid=v('im-p'), ch=v('im-c'); let added=0, dup=0;
+  ev.forEach(e=>{
+    if(S.bookings.some(b=>b.propertyId===pid&&b.start===e.start&&b.end===e.end)){dup++;return;}
+    const name=(e.summary||'').replace(/^(reserved|airbnb|booking\.com)\s*[-–:]?\s*/i,'').trim()||`${ch} guest`;
+    S.bookings.push({id:uid(),propertyId:pid,channel:ch,guest:name,guests:2,start:e.start,end:e.end,uid:e.uid}); added++;
+  });
+  save(); closeModal(); toast(`Imported ${added} reservation${added!==1?'s':''}${dup?` · ${dup} already here`:''}`); render();
+}
+
+/* send schedule to cleaners: text / WhatsApp / shareable cleaner link */
+function cleanerJobs(cid){
+  const t=todayStr(); return turnovers(t,addDays(t,6)).filter(j=>j.cleanerId===cid);
+}
+function messageFor(cid){
+  const c=C(cid), js=cleanerJobs(cid);
+  if(!js.length) return `Hi ${c.name.split(' ')[0]}! No cleans for you this week. Thank you!`;
+  const lines=js.map(j=>`• ${relDay(j.date)} – ${j.prop.name}: out ${hm(j.prop.checkout)}${j.sameDay?`, NEXT GUESTS IN ${hm(j.prop.checkin)} (same-day!)`:j.next?`, next guests ${relDay(j.next.start)}`:''}${j.next?` – ${j.next.guests} guests`:''}`);
+  return `Hi ${c.name.split(' ')[0]}! Here's your FlipDay schedule for this week:\n\n${lines.join('\n')}\n\nChecklist + details: ${cleanerLink(cid)}\n\nReply 👍 to confirm. Thank you!`;
+}
+function cleanerLink(cid){
+  const c=C(cid), js=cleanerJobs(cid).map(j=>({d:j.date,p:j.prop.name,o:j.prop.checkout,i:j.prop.checkin,s:j.sameDay,n:j.next?j.next.guests:null,k:j.prop.checklist}));
+  const data=btoa(unescape(encodeURIComponent(JSON.stringify({c:c.name,j:js}))));
+  return `${location.origin}${location.pathname}#c=${data}`;
+}
+function openSend(only){
+  const list = only ? [C(only)] : S.cleaners;
+  const cur = list[0]?.id;
+  if(!cur){ toast('Add a cleaner first'); go('setup'); return; }
+  modal(`<h2>Send the schedule</h2><p style="color:var(--ink2);margin:0">One message per cleaner, with a link to their checklist. No app for them to download.</p>
+  <label class="f">Cleaner</label><select class="i" id="sd-c" onchange="fillSend()">${list.map(c=>`<option value="${c.id}">${esc(c.name)} · ${cleanerJobs(c.id).length} cleans</option>`).join('')}</select>
+  <div class="msg" id="sd-m"></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn ghost" onclick="closeModal()">Close</button><button class="btn ghost" onclick="openCleanerView()">Preview cleaner view</button><button class="btn ghost" onclick="copyMsg()">Copy</button><a class="btn" id="sd-wa" target="_blank" rel="noopener">WhatsApp</a><a class="btn coral" id="sd-sms" onclick="markNotified()">Send text</a></div>`);
+  fillSend();
+}
+function fillSend(){
+  const cid=v('sd-c'), c=C(cid), m=messageFor(cid);
+  document.getElementById('sd-m').textContent=m;
+  document.getElementById('sd-sms').href=`sms:${c.phone}?&body=${encodeURIComponent(m)}`;
+  document.getElementById('sd-wa').href=`https://wa.me/1${c.phone}?text=${encodeURIComponent(m)}`;
+  document.getElementById('sd-wa').onclick=markNotified;
+}
+function markNotified(){ const cid=v('sd-c'); cleanerJobs(cid).forEach(j=>{ if(j.status==='Scheduled') setJob(j.key,{status:'Notified',cleanerId:j.cleanerId}); }); toast(`${C(cid).name}'s cleans marked Notified`); setTimeout(render,50); }
+function copyMsg(){ const m=document.getElementById('sd-m').textContent; (navigator.clipboard?navigator.clipboard.writeText(m):Promise.reject()).then(()=>toast('Copied'),()=>{ const r=document.createRange(); r.selectNode(document.getElementById('sd-m')); getSelection().removeAllRanges(); getSelection().addRange(r); document.execCommand('copy'); toast('Copied'); }); markNotified(); }
+function openCleanerView(){ window.open(cleanerLink(v('sd-c')),'_blank'); }
+
+/* ---------- cleaner mode (what the cleaner sees from the link) ---------- */
+function renderCleanerMode(){
+  let d; try{ d=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3))))); }catch(e){ document.getElementById('root').innerHTML='<div class="cm"><div class="card pad">This link looks broken. Ask your host to resend it.</div></div>'; return; }
+  const ck=JSON.parse(localStorage.getItem('flipday-ck')||'{}');
+  document.getElementById('root').innerHTML=`<div class="cm">
+    <div class="hdr"><div class="row" style="gap:10px">${logo(34)}<div><div style="opacity:.8;font-size:13px">FlipDay schedule for</div><h1>${esc(d.c)}</h1></div></div><div style="margin-top:10px;opacity:.85">${d.j.length} clean${d.j.length!==1?'s':''} this week · tap items as you finish</div></div>
+    ${d.j.map((j,ji)=>{ const done=j.k.filter((_,i)=>ck[j.d+j.p+i]).length; return `<div class="card job2">
+      <div class="row" style="justify-content:space-between"><div><div style="font-weight:800;font-size:17px">${esc(j.p)}</div><div style="color:var(--ink2);font-size:13.5px">${relDay(j.d)} · out ${hm(j.o)}${j.n?` · ${j.n} guests next`:''}</div></div>${j.s?`<span class="pill red">Ready by ${hm(j.i)}</span>`:`<span class="pill gray">${done}/${j.k.length}</span>`}</div>
+      <div style="margin-top:10px">${j.k.map((item,i)=>{const id=j.d+j.p+i;return `<label class="chk ${ck[id]?'done':''}"><input type="checkbox" ${ck[id]?'checked':''} onchange="tick('${esc(id)}',this.checked)"><span>${esc(item)}</span></label>`}).join('')}</div>
+      ${done===j.k.length?`<div class="allclear" style="margin-top:10px;padding:10px">✓ Ready for guests</div>`:''}
+    </div>`}).join('')}
+    <p style="text-align:center;color:var(--ink2);font-size:12.5px">Sent with FlipDay</p></div>`;
+}
+function tick(id,on){ const ck=JSON.parse(localStorage.getItem('flipday-ck')||'{}'); ck[id]=on; localStorage.setItem('flipday-ck',JSON.stringify(ck)); renderCleanerMode(); }
+
+window.addEventListener('hashchange',render);
+load(); render();
+</script>
+</body>
+</html>
